@@ -1,0 +1,65 @@
+                   FOCAL-8 FOR HDOS QUICK REFERENCE
+                   Jeff Tranter <tranter@pobox.com>
+                             30 Nov 2026
+
+Line numbers: xx.xx
+Numbers: 1.12345 1.234E-01
+Arithmetic operators: + - * / ^ ( )
+Commands can be separated by a semicolon.
+Can run most commands in immediate mode.
+Variables:
+- Letter followed by letters or numbers
+- Case sensitive
+- Only first two characters are significant
+- Cannot start with F (reserved for functions)
+- Arrays: AR(1) AR(1,2)
+
+Keyboard commands:
+- Control-C - abort running program or listing
+- Control-D - return to HDOS
+- Control-Q - resume output
+- Control-S - stop output
+- Control-Z / Control-Z - return to HDOS
+
+COMMANDS:
+A(SK) "Prompt string",<var2>,<var3>[!]
+C(OMMENT) <comment string>
+D(O) <line number or group number>
+E(RASE) [ALL|<line or group number>]
+F(OR) <var>=<initial>,[<step>,]<final>;<Command>
+G(OTO) <line or group number>]
+H(ARDCOPY) [ON|OFF]
+I(IF) (<expression) <less>,<equal>,<greater>
+J(UMP) <1>,<2>,<3>,etc.
+L(LIBRARY) LOAD <filename>
+L(LIBRARY) SAVE <filename>
+L(LIBRARY) RUN <filename>
+L(LIBRARY) PUT <filename>
+L(LIBRARY) GET <filename>
+L(LIBRARY) DELETE <filename>
+M(ODIFY) <line>
+O(OUT) <port>,<value>
+P(OKE) <address>,<value>
+Q(UIT)
+R(RETURN) or R(UN)
+S(ET) <var>=<value>:<var>=<value>...
+T(YPE) variables, strings in quotes, ! to send CRLF, # to send CR, % for format
+U(USE) 
+W(RITE) [ALL|<line or group number>]
+X <FUSR function address>
+
+PRE-DEFINED FUNCTIONS:
+FABS(X) FSGN(X) FINT(X) FRAN(XX) FATN(X) FEXP(X) FNLG(X) FSIN(X)
+FSQR(X) FCOS(X) FUSR(X) FHYS(X) FPEK(X) FIPN(X) FSUB(V,X)
+
+TYPE FORMATS: %E engineering format  %N normal format  %<field width>
+
+MODIFY Keyboard Commands:
+CR        - Discard rest of line
+Control-C - Abort MODIFY
+Control-T - Find next occurrence
+Control-U - Enter new search character
+Control-V - Finish editing line
+Control-X - Discard text from beginning of line
+
+TRACING: Use ?RUN, ?GOTO or ?DO
