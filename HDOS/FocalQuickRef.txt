@@ -1,10 +1,11 @@
                    FOCAL-8 FOR HDOS QUICK REFERENCE
                    Jeff Tranter <tranter@pobox.com>
-                             30 Nov 2026
+                             02 Dec 2026
 
 Line numbers: xx.xx
 Numbers: 1.12345 1.234E-01
 Arithmetic operators: + - * / ^ ( )
+Operator precendence is left to right.
 Commands can be separated by a semicolon.
 Can run most commands in immediate mode.
 Variables:
