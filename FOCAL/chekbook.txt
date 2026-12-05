@@ -1,0 +1,133 @@
+01.02 C     Main Menu and machine code setup
+01.04 D 8;P X,255;P X+1,1;P X+2,218;P X+3,0;P X+4,X1;P X+5,254
+01.06 P X+6,127;P X+7,194;P X+8,12;P X+9,X1;P X+10,62;P X+11,8;P X+12,255
+01.08 P X+13,2;P X+14,79;P X+15,6;P X+16,0;P X+17,201;X X
+01.10 T "ELECTRONIC CHECKBOOK"
+01.12 T !!!"Functions available:
+01.14 T !!"1. Start a new checkbook
+01.16 T !"2.  Update an existing checkbook
+01.18 T !"3.  Print last N entries on screen
+01.20 T !"4.  Print last N entries on printer
+01.22 T !"5.  Save data on disk
+01.24 T !"6.  Exit to operating system
+01.26 A !!"Enter your option:  ",A,!
+01.28 J (A)2.1,3.1,4.1,5.1,1.3,1.32;G 1.12
+01.30 L P SY1:CHECK;G 1.12
+01.32 X 8256;S Y=1:N=2;A !!"Are you sure? (Y/N)  <N>",A,!
+01.34 J (A)1.36,1.12;G 1.12
+01.36 S A=FUSR(A);C           Exit to HDOS
+
+02.02 C    Start a new checkbook
+02.10 E;A !!"Enter the year for this checkbook: ",YEAR,!
+02.12 I (YEAR-1900)2.14;G 2.16
+02.14 S YEAR=YEAR+1900
+02.16 A !"Enter the number of the first check in your checkbook: ",CKNUM,!
+02.18 A !"Enter your current balance: ",BALANCE,!;S ENTRY=1;G 3.22
+
+03.02 C     Second Menu -- Deposits and withdrawals
+03.10 S Y=1:N=2;A !!"Want to get data from disk? (Y/N) <Y>",A,!
+03.12 J (A)3.14,3.16;G 3.14
+03.14 L G SY1:CHECK;C       Get data from disk
+03.16 T !"The last check written was number",%2,CKNUM-1," dated "
+03.18 S M1=M2(CKNUM-1);D 20;T %2,D2(CKNUM-1),!
+03.20 T !!"Your current balance is $";S NUM=BALANCE;D 50
+03.22 T !!"Transactions available:
+03.24 T !!"1.  Make a deposit
+03.26 T !"2.  Write a check
+03.28 T !"3.  Make a withdrawal (no check used)
+03.30 T !"4.  Change the amount on a previous item
+03.32 T !"5.  Return to main menu
+03.34 A !!!"Enter your choice: ",A,I;J (A)3.4,3.6,3.8,3.88,1.12;G 3.22
+03.40 A !!"Enter the month (1-12)",MONTH(ENTRY),"  The day (1-31)",DAY(ENTRY)
+03.42 A "  Amount of deposit: ",MONEY,!LD 30;S BALANCE=BALANCE+MONEY:TRANS(ENTRY)=MONEY
+03.44 S OLDBAL(ENTRY)=BALANCE:CH(ENTRY)=1:ENTRY=ENTRY+1;G 3.2
+03.60 A !!"Enter the month (1-12)",MONTH(ENTRY),"  The day (1-31)",DAY(ENTRY),!
+03.62 T %2.!"Enter amount for check no.",CKNUM;A " (0 to void, -1 to exit)",MONEY
+03.64 I (MONEY)3.2,3.66,3.66
+03.66 D 30;S CH(ENTRY)=CKNUM:BALANCE=BALANCE-MONEY:OLDBAL(ENTRY)=BALANCE
+03.68 S TRANS(ENTRY)=MONEY;ENTRY=ENTRY+1:MONTH(ENTRY)=MONTH(ENTRY-1)
+03.70 S DAY(ENTRY)=DAY(ENTRY-1):M2(CKNUM)=MONTH(ENTRY-1):D2(CKNUM)=DAY(ENTRY-1)
+03.72 S CKNUM=CKNUM+1;G 3.62
+03.80 A !!"Enter the month (1-12)",MONTH(ENTRY),"  The day (1-31)",DAY(ENTRY)
+03.82 A "  Amount of withdrawal: ",MONEY,!;S MONEY=FABS(MONEY);D 30
+03.84 S BALANCE=BALANCE-MONEY:TRANS(ENTRY)=MONEY:CH(ENTRY)=2
+03.86 S OLDBAL(ENTRY)=BALANCE:ENTRY=ENTRY+1;G 3.2
+03.88 A !!"Enter item no. to change: ",ITEM,"  Enter new amount: ",MONEY,!
+03.90 S DIFF=TRANS(ITEM)-MONEY:TRANS(ITEM)=MONEY
+03.92 J (CH(ITEM))3.96;F I=ITEM,ENTRY-1;S OLDBAL(I)=OLDBAL(I)+DIFF
+03.94 S BALANCE=BALANCE+DIFF;G 3.2
+03.96 F I=ITEM,ENTRY-1;S OLDBAL(I)=OLDBAL(I)-DIFF
+03.98 S BALANCE=BALANCE-DIFF;G 3.2
+
+04.02 C     List checkbook on screen
+04.10 A !!"How many entries do you wish to list? ",A,!
+04.12 I (ENTRY-A)4.14,4.14;S A=ENTRY-A;G 4.16
+04.14 S A=1
+04.16 T !!" Entry no. Check no.  Date               Description         Amount   Balance"!!
+04.18 F I=A,ENTRY-1;D 10
+04.20 A !"Hit RETURN to continue",A,!;G 1.12
+
+05.02 C     List checkbook on printer
+05.10 A !!"How many entries do you wish to list? ",A,!
+05.12 I (ENTRY-A)5.14,5.14;S A=ENTRY-A;G 5.16
+05.14 S A=1
+05.16 H ON;T !"Entry no. Check no.  Date               Description        Amount   Balance"!!
+05.18 F I=A,ENTRY-1;D 10
+05.20 H OF;G 1.12
+
+08.02 C     Subroutine to locate machine program
+08.10 S X=FPEK(8836)*256-1024:X1=FINT(X/256)
+
+10.02 C     Subroutine to make checkbook listing
+10.10 T %10,I;J (CH(I))10.12,10.14;G 10.16
+10.12 T " Deposit    ";G 10.2
+10.14 T " Withdrawal ";G 10.2
+10.16 I (TRANS(I)) 10.18,10.18;T %12,CH(I);G 10.2
+10.18 T %6,CH(I),"Void  "
+10.20 S M1=MONTH(I);D 20;T %3,DAY(I);T %7,YEAR
+10.22 D 40;S NUM=TRANS(I);D 50;T " ";S NUM=OLDBAL(I);D 50; T!
+
+20.02 C    Subroutine to print month name from number
+20.10 J (M1)20.12,20.14,20.16,20.18,20.2,20.22,20.24,20.26,20.28,20.3,20.32,20.34
+20.12 T "January  ";R
+20.14 T "February ";R
+20.16 T "March    ";R
+20.18 T "April    ";R
+20.20 T "May      ";R
+20.22 T "June     ";R
+20.24 T "July     ";R
+20.26 T "August   ";R
+20.28 T "September";R
+20.30 T "October  ";R
+20.32 T "November ";R
+20.34 T "December ";R
+
+30.02 C     Subroutine to put string characters in array N
+30.10 T !"Enter description of item: (15 characters max)"
+30.12 T " ";F X=1,15;S N(X,EN)=FUSR(X);I (N(X,EN)-13)30.16
+30.14 S X=15;R
+30.16 I (N(X,EN)-8)30.14,30.18,30.14
+30.18 I (X-2)30.12;T " ",$8;S X=X-2
+
+40.02 C     Subroutine to print string characters from array N
+40.10 F X=1,15;I (N(X,I)-13)40.12;T $N(X,I)
+40.12 S X1=X:X=15
+40.14 F X=X1,16;T " "
+40.16 R
+
+50.01 C     Subroutine to print right justified dollars and cents
+50.02 I (NUM) 50.04;S MIN=32;G 50.06;C       Test if number is negative
+50.04 S MIN=45;C                             "MIN" = ASCII minus if so
+50.06 S NUM=FABS(NUM);C                      Get absolute value of number
+50.08 I (NUM-10)50.24;C                      Test number for number of digits
+50.10 I (NUM-100)50.26
+50.12 I (NUM-1000)50.28
+50.14 I (NUM-10000)50.3
+50.16 T %2,$MIN,$27,FINT(NUM),".",$27;C       Find dollars and decimal
+50.18 S CENTS=FINT(NUM-FINT(NUM)*100+.5);C   Isolate cents
+50.20 I (CENTS-10)50.22;T %2,CENTS;R;C       If cents >= 10 then print as is
+50.22 T %2," 0",$27,CENTS;R;C                If cents < 10 then add leading 0
+50.24 T "    ";G 50.16;C                     Print spaces for right
+50.26 T "   ";G 50.16;C                           justification
+50.28 T "  ";G 50.16
+50.30 T " ";G 50.16
