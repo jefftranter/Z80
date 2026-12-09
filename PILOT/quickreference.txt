@@ -1,0 +1,45 @@
+                    PILOT FOR HDOS QUICK REFERENCE
+                   Jeff Tranter <tranter@pobox.com>
+                             09 Dec 2026
+
+Commands that may be used in either command or program modes:
+A:               Accept keyboard entry
+BYE:             Exit PILOT
+C:               Compute (only supports a single + or -)
+E:               End program
+INMAX:           Set maximum line length
+J:<LABEL>        Jump to label
+M:<LIST>         Match (Set Y/N flags)
+MC:<LIST>        Match lines with commas
+NEW$:            Clear string variables
+OLD:/FNAME/      Load program from disk
+OP:              Operate on answer
+R:               Remark
+SAVE:/FNAME/     Save program
+T:<STRING>       Type
+U:<LABEL>        Use do subroutine
+<OP>Y:           Do operation (e.g. T) if yes
+<OP>N:           Do operation (e.g. T) if no
+$<1-10 letters>  Select string variable
+*<1-10 letters>  Select a label
+#<A-Z>           Select a numeric variable
+:                Continue from last line
+
+Keywords for command mode only:
+EDIT    Edit program
+LIST    List program
+NEW     Insert new program from terminal
+PRINT   List program on printer
+RUN     Start executing program
+
+Editor Commands:
+B - Back and examine
+C - Print current line
+D - Delete a line
+E - End command
+H - Help
+I - Insert a line
+N - Examine next line
+P - Print entire program
+R - Reset editor first line
+Z - Make last line current
