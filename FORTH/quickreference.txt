@@ -1,0 +1,106 @@
+          Quick Reference Card for fig-FORTH (Release 1/1.1)
+                             14 Dec 2026
+                   Jeff Tranter <tranter@pobox.com>
+
+Stack Notation Conventions
+
+In fig-FORTH glossaries, stack effects show inputs before --- (or --)
+and outputs after, with top of stack on the right:
+n / u: 16-bit signed / unsigned integer
+d: 32-bit signed double integer (MSB/sign on top)
+b / c: 8-bit byte / 7-bit ASCII character
+addr: 16-bit memory address
+f / tf / ff: Boolean flag (0 = false, non-zero = true)
+
+Parameter Stack Manipulation
+
+DUP ( n --- n n ) — Duplicate top stack item
+DROP ( n --- ) — Discard top stack item
+SWAP ( n1 n2 --- n2 n1 ) — Swap top two items
+OVER ( n1 n2 --- n1 n2 n1 ) — Copy second item to top
+ROT ( n1 n2 n3 --- n2 n3 n1 ) — Rotate third item to top
+-ROT ( n1 n2 n3 --- n3 n1 n2 ) — Reverse rotate top to third
+PICK ( n1 --- n2 ) — Copy n1-th stack item to top
+ROLL ( n --- ) — Rotate n-th stack item to top
+?DUP ( n --- n n ) or ( 0 --- 0 ) — Duplicate only if non-zero
+DEPTH ( --- n ) — Return current stack depth
+
+Return Stack and Loop Indices
+
+>R ( n --- ) — Move top of parameter stack to return stack
+R> ( --- n ) — Move top of return stack to parameter stack
+R ( --- n ) — Copy top of return stack to parameter stack
+I ( --- n ) — Current inner DO ... LOOP index
+J ( --- n ) — Outer DO ... LOOP index
+
+Arithmetic and Logic
+
++ / - ( n1 n2 --- n3 ) — Add / subtract
+* / / ( n1 n2 --- n3 ) — Multiply / divide
+MOD ( n1 n2 --- n3 ) — Remainder after division
+/MOD ( n1 n2 --- n3 n4 ) — Remainder (n3) and quotient (n4)
+*/ / */MOD ( n1 n2 n3 --- n4 ) — Scaled multiply-divide using intermediate double precision
+1+ / 2+ / 1- ( n1 --- n2 ) — Increment by 1 or 2 / decrement by 1
+2* / 2/ ( n1 --- n2 ) — Arithmetic shift left / right by 1
+ABS / NEGATE ( n1 --- n2 ) — Absolute value / two's complement negate
+MIN / MAX ( n1 n2 --- n3 ) — Smaller / larger of two numbers
+AND / OR / XOR ( n1 n2 --- n3 ) — Bitwise logical operations
+NOT ( n1 --- n2 ) — Bitwise complement (or logical invert in fig-FORTH)
+
+Comparison and Conditionals
+
+0= / 0< / 0> ( n --- f ) — True (1 / non-zero) if equal to / less than / greater than zero
+= / < / > ( n1 n2 --- f ) — Compare two numbers
+U< ( u1 u2 --- f ) — Unsigned less-than comparison
+Compile-time structures (inside : ... ; definitions):
+f IF ... ELSE ... THEN
+BEGIN ... f UNTIL
+BEGIN ... f WHILE ... REPEAT
+limit start DO ... LOOP or limit start DO ... step +LOOP
+LEAVE — Force exit from active DO ... LOOP
+
+Memory and Dictionary
+
+@ / ! ( addr --- n ) / ( n addr --- ) — Fetch / store 16-bit cell
+C@ / C! ( addr --- b ) / ( b addr --- ) — Fetch / store 8-bit byte
+2@ / 2! ( addr --- d ) / ( d addr --- ) — Fetch / store 32-bit double cell
++! ( n addr --- ) — Add n to 16-bit value at addr
+FILL ( addr u b --- ) — Fill u bytes starting at addr with byte b
+CMOVE ( addr1 addr2 u --- ) — Copy u bytes upward from addr1 to addr2
+HERE ( --- addr ) — Address of next free dictionary byte
+ALLOT ( n --- ) — Advance dictionary pointer HERE by n bytes
+, / C, ( n --- ) / ( b --- ) — Compile 16-bit cell / 8-bit byte into dictionary at HERE
+PAD ( --- addr ) — Address of temporary scratch buffer above HERE
+
+Defining Words, Bases and I/O
+
+: name ... ; — Create colon definition and compile words until ;
+n CONSTANT name — Define constant returning n
+VARIABLE name — Define variable (in fig-FORTH, leaves parameter field address)
+CREATE name / <BUILDS ... DOES> — Custom defining words
+DECIMAL / HEX ( --- ) — Set numeric base to 10 or 16
+BASE ( --- addr ) — Address of current radix variable
+. / U. / .R ( n --- ) — Print signed / unsigned / right-aligned number
+CR / SPACE / SPACES — Newline / single space / n spaces
+EMIT / KEY ( c --- ) / ( --- c ) — Output character / read keystroke
+." text" — Compile and print inline string at run time
+VLIST ( --- ) — List defined words in current vocabulary
+
+Heath-Specific FORTH Words:
+
+BYE       Return to operating system
+<n> LIST  List disk screen and select it for editing
+<n> CLEAR Clear disk screen and select it for editing
+<n> LOAD  Load disk screen
+<d> SAVE  Save FORTH image to drive number d
+2DROP
+2SWAP
+BKSP
+DEL
+3LIST
+
+Heath-Specific Keyboard Commands:
+
+Control-P  Toggle printer output (CP/M)
+Control-T  Toggle printer output (HDOS)
+Control-C  FORTH cold start

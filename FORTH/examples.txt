@@ -1,0 +1,47 @@
+( Print squares from 1 to N )
+: SQUARES ( n -- )
+  1 DO
+    I DUP * .
+  LOOP CR ;
+
+( Classify a temperature in Fahrenheit )
+: TEMP-CHECK ( f -- )
+  DUP 32 < IF
+    ." FREEZING "
+  ELSE
+    DUP 80 > IF
+      ." HOT "
+    ELSE
+      ." MILD "
+    THEN
+  THEN
+  . ." F" CR ;
+
+( Non-destructive stack print )
+: .S ( -- )
+    CR
+    SP@ S0 @ OVER -
+    IF
+        S0 @ 2 -
+        DO
+            I @ .
+        -2 +LOOP
+    ELSE
+        DROP
+    THEN ;
+    
+(  NUMBER BASE CONVERSIONS IN FORTH by Glen B. Haydon, M.D. )
+(  Modified by P. Swayne )
+
+[COMPILE] FORTH DEFINITIONS DECIMAL
+: BINARY 2 BASE C! ;
+: OCTAL 8 BASE C! ;
+; SO-O SWAP 256 * + ;
+: O-SO OCTAL 0 256 U/ 7 .R ." ." 3 .R ;
+: PRINT CR CR DUP DUP DUP DUP DUP CR ." SPLIT-OCTAL     HEX"
+        ."      DECIMAL     OCTAL              BINARY"
+        CR O-SO HEX 0 9 D.R 0 12 DECIMAL D.R
+        0 10 OCTAL D.R 0 20 BINARY D.R HEX CR ;
+:  ( F1 ) BASE C@ >R PRINT CR R> BASE C! DROP ;
+;  ( F2 ) BASE C@ >R SO-O PRINT CR R> BASE C! DROP ;
+;S
