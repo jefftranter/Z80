@@ -1,105 +1,357 @@
-          Quick Reference Card for fig-FORTH (Release 1/1.1)
+     Quick Reference Card for FIG-FORTH (Release 1.1) on Heathkit
                              14 Dec 2026
                    Jeff Tranter <tranter@pobox.com>
 
-Stack Notation Conventions
+1. Basic Stack Operations
 
-In fig-FORTH glossaries, stack effects show inputs before --- (or --)
-and outputs after, with top of stack on the right:
-n / u: 16-bit signed / unsigned integer
-d: 32-bit signed double integer (MSB/sign on top)
-b / c: 8-bit byte / 7-bit ASCII character
-addr: 16-bit memory address
-f / tf / ff: Boolean flag (0 = false, non-zero = true)
+These words manipulate the Forth data stack. They are among the most
+frequently used Forth commands.
 
-Parameter Stack Manipulation
+Word      Description
+--------  -----------
+DUP       Duplicate the top stack item.
+?DUP      Duplicate the top item if it is nonzero.
+DROP      Remove the top stack item.
+SWAP      Exchange the top two stack items.
+OVER      Copy the second stack item to the top.
+ROT       Rotate the top three stack items.
+-DUP      Duplicate the top item if it is nonzero (implementation-specific variation).
+2DUP      Duplicate the top two stack items.
+?         Display the contents of a memory location.
+SP@       Return the current data stack pointer.
+SP!       Restore the data stack pointer from the stack.
+S0        Return the initial data stack pointer.
 
-DUP ( n --- n n ) — Duplicate top stack item
-DROP ( n --- ) — Discard top stack item
-SWAP ( n1 n2 --- n2 n1 ) — Swap top two items
-OVER ( n1 n2 --- n1 n2 n1 ) — Copy second item to top
-ROT ( n1 n2 n3 --- n2 n3 n1 ) — Rotate third item to top
--ROT ( n1 n2 n3 --- n3 n1 n2 ) — Reverse rotate top to third
-PICK ( n1 --- n2 ) — Copy n1-th stack item to top
-ROLL ( n --- ) — Rotate n-th stack item to top
-?DUP ( n --- n n ) or ( 0 --- 0 ) — Duplicate only if non-zero
-DEPTH ( --- n ) — Return current stack depth
+2. Arithmetic and Mathematical Operations
 
-Return Stack and Loop Indices
+These words perform integer arithmetic and mathematical calculations.
 
->R ( n --- ) — Move top of parameter stack to return stack
-R> ( --- n ) — Move top of return stack to parameter stack
-R ( --- n ) — Copy top of return stack to parameter stack
-I ( --- n ) — Current inner DO ... LOOP index
-J ( --- n ) — Outer DO ... LOOP index
+Word      Description
+--------  -----------
++         Add two numbers. 
+-         Subtract the top number from the next number. 
+*         Multiply two numbers. 
+/         Divide two numbers. 
+MOD       Return the remainder of integer division. 
+/MOD      Return both quotient and remainder. 
+*/        Multiply two numbers and divide by a third, using intermediate double-precision arithmetic. 
+*/MOD     Multiply and divide, returning quotient and remainder. 
+1+        Add one to a number. 
+2+        Add two to a number. 
+ABS       Return the absolute value. 
+MINUS     Change the sign of a number. 
+MAX       Return the greater of two numbers. 
+MIN       Return the smaller of two numbers. 
+0<        Test whether a number is negative. 
+0=        Test whether a number is zero. 
+<         Test whether one number is less than another. 
+>         Test whether one number is greater than another. 
+=         Test whether two numbers are equal. 
+U<        Unsigned less-than comparison. 
+U*        Unsigned multiplication. 
+U/        Unsigned division. 
+M*        Signed multiplication producing a double-length result. 
+M/        Signed division of a double-length number. 
+M/MOD     Double-length division, producing quotient and remainder. 
+D+        Add two double-length numbers. 
+D+-       Add or subtract a double-length number, depending on sign. 
+DABS      Absolute value of a double-length number. 
+DMINUS    Negate a double-length number. 
+S->D      Convert a single-length signed number to double length. 
+D.        Display a double-length number. 
+D.R       Display a double-length number right-justified in a specified field. 
 
-Arithmetic and Logic
+3. Logical and Bitwise Operations
 
-+ / - ( n1 n2 --- n3 ) — Add / subtract
-* / / ( n1 n2 --- n3 ) — Multiply / divide
-MOD ( n1 n2 --- n3 ) — Remainder after division
-/MOD ( n1 n2 --- n3 n4 ) — Remainder (n3) and quotient (n4)
-*/ / */MOD ( n1 n2 n3 --- n4 ) — Scaled multiply-divide using intermediate double precision
-1+ / 2+ / 1- ( n1 --- n2 ) — Increment by 1 or 2 / decrement by 1
-2* / 2/ ( n1 --- n2 ) — Arithmetic shift left / right by 1
-ABS / NEGATE ( n1 --- n2 ) — Absolute value / two's complement negate
-MIN / MAX ( n1 n2 --- n3 ) — Smaller / larger of two numbers
-AND / OR / XOR ( n1 n2 --- n3 ) — Bitwise logical operations
-NOT ( n1 --- n2 ) — Bitwise complement (or logical invert in fig-FORTH)
+These words perform Boolean and bitwise operations.
 
-Comparison and Conditionals
+Word      Description
+--------  -----------
+AND       Bitwise AND. 
+OR        Bitwise OR. 
+XOR       Bitwise exclusive OR. 
+0=        Test for zero. 
+0<        Test for a negative number. 
 
-0= / 0< / 0> ( n --- f ) — True (1 / non-zero) if equal to / less than / greater than zero
-= / < / > ( n1 n2 --- f ) — Compare two numbers
-U< ( u1 u2 --- f ) — Unsigned less-than comparison
-Compile-time structures (inside : ... ; definitions):
-f IF ... ELSE ... THEN
-BEGIN ... f UNTIL
-BEGIN ... f WHILE ... REPEAT
-limit start DO ... LOOP or limit start DO ... step +LOOP
-LEAVE — Force exit from active DO ... LOOP
+4. Memory Access and Manipulation
 
-Memory and Dictionary
+These words read, write, and manipulate memory.
 
-@ / ! ( addr --- n ) / ( n addr --- ) — Fetch / store 16-bit cell
-C@ / C! ( addr --- b ) / ( b addr --- ) — Fetch / store 8-bit byte
-2@ / 2! ( addr --- d ) / ( d addr --- ) — Fetch / store 32-bit double cell
-+! ( n addr --- ) — Add n to 16-bit value at addr
-FILL ( addr u b --- ) — Fill u bytes starting at addr with byte b
-CMOVE ( addr1 addr2 u --- ) — Copy u bytes upward from addr1 to addr2
-HERE ( --- addr ) — Address of next free dictionary byte
-ALLOT ( n --- ) — Advance dictionary pointer HERE by n bytes
-, / C, ( n --- ) / ( b --- ) — Compile 16-bit cell / 8-bit byte into dictionary at HERE
-PAD ( --- addr ) — Address of temporary scratch buffer above HERE
+Word      Description
+--------  -----------
+@         Fetch a 16-bit value from memory. 
+!         Store a 16-bit value in memory. 
+C@        Fetch an 8-bit character from memory. 
+C!        Store an 8-bit character in memory. 
+2@        Fetch two consecutive 16-bit values. 
+2!        Store two consecutive 16-bit values. 
++!        Add a value to a memory location. 
+ALLOT     Allocate a specified number of bytes in dictionary space. 
+HERE      Return the current dictionary pointer. 
+DP        Address of the dictionary pointer. 
+C,        Compile an 8-bit value into dictionary space. 
+,         Compile a 16-bit value into dictionary space. 
+CMOVE     Move a specified number of bytes between memory locations. 
+FILL      Fill a memory region with a specified character. 
+ERASE     Clear a specified memory region. 
+BLANKS    Fill a memory region with spaces. 
+COUNT     Convert a counted string address into an address and length pair. 
+PAD       Return the address of a temporary working area. 
+TOGGLE    Toggle selected bits at a memory address. 
 
-Defining Words, Bases and I/O
+5. Number Conversion and Formatting
 
-: name ... ; — Create colon definition and compile words until ;
-n CONSTANT name — Define constant returning n
-VARIABLE name — Define variable (in fig-FORTH, leaves parameter field address)
-CREATE name / <BUILDS ... DOES> — Custom defining words
-DECIMAL / HEX ( --- ) — Set numeric base to 10 or 16
-BASE ( --- addr ) — Address of current radix variable
-. / U. / .R ( n --- ) — Print signed / unsigned / right-aligned number
-CR / SPACE / SPACES — Newline / single space / n spaces
-EMIT / KEY ( c --- ) / ( --- c ) — Output character / read keystroke
-." text" — Compile and print inline string at run time
-VLIST ( --- ) — List defined words in current vocabulary
+These words convert numbers to text and control numeric output.
 
-Heath-Specific FORTH Words:
+Word      Description
+--------  -----------
+BASE      Address of the current numeric conversion base. 
+DECIMAL   Select decimal (base 10) number representation. 
+HEX       Select hexadecimal (base 16) number representation. 
+NUMBER    Convert a text string into a number. 
+DIGIT     Convert a character into its numeric digit value. 
+#         Convert one digit of a number for pictured numeric output. 
+#S        Convert all remaining digits of a number. 
+#>        Finish pictured numeric conversion and return the result string. 
+<#        Begin pictured numeric conversion. 
+HOLD      Insert a character into pictured numeric output. 
+HLD       Address of the pictured numeric output buffer pointer. 
+SIGN      Insert a minus sign when formatting a signed number. 
+.         Display a number followed by a space. 
+.R        Display a number right-justified in a specified field width. 
+U.        Display an unsigned number. 
+D.        Display a double-length number. 
+D.R       Display a double-length number right-justified. 
+ENCLOSE   Find the boundaries of a word within a character string. 
+-TRAILING Remove trailing spaces from a string by adjusting its reported length. 
+WORD      Extract the next word from the input stream. 
+FLD       Field-formatting utility used in numeric conversion. 
 
-BYE       Return to operating system
-<n> LIST  List disk screen and select it for editing
-<n> CLEAR Clear disk screen and select it for editing
-<n> LOAD  Load disk screen
-<d> SAVE  Save FORTH image to drive number d
-2DROP
-2SWAP
-BKSP
-DEL
-3LIST
+6. Input and Output
 
-Heath-Specific Keyboard Commands:
+These words handle interaction with the console and character streams.
+
+Word      Description
+--------  -----------
+KEY       Read a character from the keyboard. 
+EMIT      Output a character. 
+TYPE      Output a string of characters. 
+CR        Output a carriage return/new line. 
+SPACE     Output one space. 
+SPACES    Output a specified number of spaces. 
+EXPECT    Accept a specified number of characters from the input device. 
+QUERY     Read a line of input into the terminal input buffer. 
+TIB       Address of the terminal input buffer. 
+IN        Current input-buffer position. 
+BL        ASCII blank character (space). 
+?TERMINAL Test whether a terminal character is waiting. 
+OUT       Current output position or column counter. 
+."        Compile or output a literal string. 
+ABORT     Abort execution and return to the Forth interpreter. 
+QUIT      Return to the Forth command interpreter without a full system restart. 
+BYE       Exit Forth and return to the host operating system. 
+
+7. Dictionary and Vocabulary Management
+
+Forth maintains its own dictionary of words. These commands create,
+locate, and manage dictionary entries.
+
+Word      Description
+--------  -----------
+CREATE    Create a new dictionary entry. 
+CONSTANT  Define a named constant. 
+VARIABLE  Define a named variable. 
+<BUILDS   Begin a defining word that constructs new dictionary entries. 
+DOES>     Define the run-time behavior of words created by a defining word. 
+FORTH     Select the FORTH vocabulary. 
+VOCABULARY Create a new vocabulary. 
+DEFINITIONS Make the current vocabulary the compilation vocabulary. 
+CONTEXT   Address of the vocabulary used for dictionary searches. 
+CURRENT   Address of the vocabulary receiving new definitions. 
+LATEST    Address of the most recently created dictionary entry. 
+VOC-LINK  Link to the vocabulary list. 
+NFA       Convert a dictionary field address to a name-field address. 
+LFA       Convert a dictionary field address to a link-field address. 
+PFA       Convert a dictionary field address to a parameter-field address. 
+CFA       Convert a dictionary field address to a code-field address. 
+TRAVERSE  Traverse dictionary entries to locate another dictionary field. 
+-FIND     Search the dictionary for a specified word. 
+ID.       Display the name of a dictionary entry. 
+VLIST     Display the vocabulary's word list. 
+FORGET    Remove dictionary definitions back to a specified word. 
+FENCE     Establish a boundary preventing FORGET from removing protected definitions. 
+SMUDGE    Toggle the smudge bit of the latest dictionary entry. 
+IMMEDIATE Mark the latest definition as an immediate word. 
+WIDTH     Control the maximum dictionary name length. 
+DP        Dictionary pointer address. 
+HERE      Current dictionary allocation address. 
++ORIGIN   Convert an offset into an address relative to the Forth origin. 
+
+8. Compiler and Control Structures
+
+These words are used when defining new Forth words and controlling program execution.
+
+Word      Description
+--------  -----------
+:         Begin a colon definition. 
+;         End a colon definition. 
+[         Switch from compilation mode to interpretation mode. 
+]         Switch back to compilation mode. 
+LITERAL   Compile a literal value into the current definition. 
+[COMPILE] Force compilation of the specified word, even if it is immediate. 
+COMPILE   Compile the execution behavior of the next word. 
+EXECUTE   Execute the word whose execution token is on the stack. 
+LIT       Run-time word that places a compiled literal on the stack. 
+BRANCH    Unconditional branch. 
+0BRANCH   Branch if the top stack item is zero. 
+IF        Begin a conditional structure. 
+ELSE      Define the alternative branch of an IF structure. 
+THEN      Complete an IF structure. 
+BEGIN     Begin a looping structure. 
+UNTIL     Loop until the top stack item is true. 
+AGAIN     Loop indefinitely. 
+WHILE     Conditional exit point within a BEGIN structure. 
+REPEAT    Complete a BEGIN/WHILE loop. 
+DO        Begin a counted loop. 
+LOOP      Increment the loop index and repeat if necessary. 
++LOOP     Increment the loop index by a specified amount. 
+I         Return the current loop index. 
+LEAVE     Exit the current DO loop. 
+BACK      Compile a backward branch. 
+;CODE     End a defining word and supply the machine-code behavior of words it creates. 
+;S        Terminate execution of a colon definition. 
+END       Terminate a compilation or conditional compilation structure, depending on context. 
+ENDIF     Complete a conditional compilation structure. 
+-->       Move to the next screen during LOAD processing. 
+
+A particularly important distinction is that some of these words are
+intended for use inside definitions rather than as ordinary run-time
+commands.
+
+9. Return Stack and Execution Control
+
+Forth uses a separate return stack to manage execution and provide
+temporary storage.
+
+Word      Description
+--------  -----------
+>R        Move a value from the data stack to the return stack. 
+R>        Move a value from the return stack to the data stack. 
+R         Copy the top return-stack value to the data stack. 
+RP@       Return the current return-stack pointer. 
+RP!       Restore the return-stack pointer. 
+R0        Return the initial return-stack pointer. 
+I         Return the current DO-loop index. 
+
+Be careful when using the return stack for temporary storage inside
+loops: the loop-control information is also maintained there.
+
+10. Disk, Block and Screen Operations
+
+FIG FORTH 1.1 includes a block-oriented disk system. A screen is a
+logical unit containing a fixed number of characters, and screens are
+read and written through buffers.
+
+Word      Description
+--------  -----------
+B/BUF     Number of bytes in a buffer. 
+B/SCR     Number of buffers per screen. 
+C/L       Number of characters per line. 
+BLK       Current block (screen) number. 
+SCR       Current screen number. 
+BLOCK     Obtain the address of a specified disk block. 
+BUFFER    Obtain a buffer for a specified block without necessarily reading it. 
+UPDATE    Mark the current buffer as modified. 
+FLUSH     Write modified buffers to disk and clear the buffer cache. 
+EMPTY-BUFFERS Discard all buffers without writing them. 
+USE       Address of the next buffer to be used. 
+PREV      Address of the previously accessed buffer. 
+FIRST     Address of the first disk buffer. 
+LIMIT     Address immediately beyond the last disk buffer. 
+R/W       Read or write a disk block. 
+LOAD      Load and interpret a specified screen. 
+LIST      Display a disk screen. 
+INDEX     Display a range of screen titles. 
+TRIAD     Display three consecutive screens. 
+SAVE      Save modified dictionary or system contents, depending on the implementation. 
+SEC       Sector-related disk operation or value. 
+SEC-READ  Read a disk sector. 
+SEC-WRITE Write a disk sector. 
+SEC/BLK   Number of sectors per block. 
+TRACK     Track-related disk parameter or operation. 
+DRIVE     Current disk drive selection. 
+SET-DRIVE Select a disk drive. 
+DR0       Drive 0 selection or configuration word. 
+DR1       Drive 1 selection or configuration word. 
+OFFSET    Disk block offset. 
+DENSITY   Disk density selection or configuration. 
+DISK-ERROR Handle or report a disk error. 
+
+The exact meanings of some sector and drive-related words depend on
+the disk hardware and FIG FORTH implementation.
+
+11. Error Handling and System Diagnostics
+
+These words check system conditions and report errors.
+
+Word      Description
+--------  -----------
+ERROR     Display an error message and handle an interpreter error. 
+?ERROR    Test a condition and invoke ERROR if it is true. 
+?EXEC     Check whether Forth is in execution mode. 
+?COMP     Check whether Forth is in compilation mode. 
+?LOADING  Check whether a screen is currently being loaded. 
+?STACK    Check for stack underflow or overflow. 
+?PAIRS    Check the validity of control-structure address pairs. 
+?CSP      Check the compiler security pointer. 
+CSP       Compiler security pointer. 
+WARNING   Control warning messages. 
+MESSAGE   Display an error or system message. 
+NOOP      Do nothing. 
+.CPU      Display CPU-related information. 
+.LINE     Display line-related information. 
+.R        Right-justified numeric output. 
+
+12. System Initialization and Configuration
+
+These words are concerned with system operation and memory configuration.
+
+Word      Description
+--------  -----------
+WARM      Perform a warm restart of Forth. 
+TASK      Define or establish a task context. 
+USER      Define a user variable. 
+STATE     Address of the current interpreter/compiler state. 
++ORIGIN   Calculate an address relative to the system origin. 
+R0        Initial return-stack pointer. 
+S0        Initial data-stack pointer. 
+TIB       Terminal input buffer address. 
+BLK       Current block number. 
+DPL       Number of decimal places in the most recently interpreted number. 
+WARNING   Warning-message control variable. 
+T&SCALC   Timing and/or system calculation utility; implementation-specific. 
+#BUFF     Number of disk buffers configured. 
++BUF      Buffer-related address calculation. 
+
+13. Miscellaneous and Implementation-Specific Words
+
+These words don't fit neatly into the previous categories or are
+primarily internal support words.
+
+Word      Description
+--------  -----------
+'         Find the execution address (execution token) of a named word. 
+#         Convert a digit for pictured numeric output. 
+END       End a particular processing structure. 
+P@        Fetch from a port or special address, depending on implementation. 
+P!        Store to a port or special address, depending on implementation. 
+OUT       Output position counter. 
++BUF      Buffer management utility. 
+#BUFF     Buffer configuration parameter. 
+;S        Terminate a Forth definition. 
+;CODE     End a defining word and begin its machine-code portion. 
+
+Keyboard Commands:
 
 Control-P  Toggle printer output (CP/M)
 Control-T  Toggle printer output (HDOS)
