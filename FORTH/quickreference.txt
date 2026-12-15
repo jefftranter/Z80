@@ -10,7 +10,6 @@ frequently used Forth commands.
 Word      Description
 --------  -----------
 DUP       Duplicate the top stack item.
-?DUP      Duplicate the top item if it is nonzero.
 DROP      Remove the top stack item.
 SWAP      Exchange the top two stack items.
 OVER      Copy the second stack item to the top.
